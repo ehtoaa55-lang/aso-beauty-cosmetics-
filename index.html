@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كوزمتك اسو بيوتي | Aso Beauty Cosmetics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff9fb;
+      --surface: #ffffff;
+      --pink-soft: #fde8f0;
+      --pink: #e75480;
+      --pink-dark: #b8335e;
+      --gold: #c69214;
+      --text: #2a1d24;
+      --muted: #725d67;
+      --border: #f2d5e0;
+      --danger: #b91c1c;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1240px; margin: auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand strong { display: block; font-size: 1.35rem; color: var(--pink-dark); }
+    .brand span { font-size: 0.82rem; color: var(--gold); font-weight: 700; }
+    .nav-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button {
+      font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
+      padding: 10px 16px; font-weight: 700; transition: 0.2s ease;
+    }
+    .btn-pink { background: var(--pink); color: #fff; }
+    .btn-pink:hover { background: var(--pink-dark); }
+    .btn-outline { background: var(--pink-soft); color: var(--pink-dark); border: 1px solid var(--border); }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 0.85rem; border-radius: 9px; }
+    .hero {
+      max-width: 1240px; margin: 22px auto 10px; padding: 34px 24px;
+      background: linear-gradient(135deg, #ffffff 0%, #fde8f0 65%, #fff5d6 100%);
+      border: 1px solid var(--border); border-radius: 24px;
+    }
+    .hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--pink-dark); }
+    .hero p { color: var(--muted); max-width: 780px; margin-top: 6px; }
+    .cats {
+      max-width: 1240px; margin: 16px auto; padding: 0 20px;
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .cat-btn.active { background: var(--pink); color: #fff; }
+    .grid {
+      max-width: 1240px; margin: 16px auto 52px; padding: 0 20px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 20px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(231, 84, 128, 0.06);
+    }
+    .img-wrap { position: relative; height: 200px; background: var(--pink-soft); overflow: hidden; }
+    .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .status-badge {
+      position: absolute; top: 10px; right: 10px; padding: 4px 10px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 800; color: #fff;
+    }
+    .ok-badge { background: var(--ok); }
+    .out-badge { background: var(--danger); }
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .cat-tag { font-size: 0.78rem; color: var(--pink-dark); font-weight: 700; }
+    .price { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .opt-btn {
+      background: #fff; border: 1.5px solid var(--border); color: var(--text);
+      padding: 7px 8px; border-radius: 10px; font-size: 0.8rem;
+    }
+    .opt-btn.selected { border-color: var(--pink); background: var(--pink-soft); color: var(--pink-dark); }
+    .card-body .btn-pink { margin-top: auto; width: 100%; }
+    .card-body .btn-pink:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(25, 10, 18, 0.55);
+      display: none; justify-content: flex-end; z-index: 60;
+    }
+    .overlay.open { display: flex; }
+    .drawer {
+      width: min(440px, 100vw); background: #fff; height: 100%;
+      padding: 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(25, 10, 18, 0.6);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 70;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      width: min(820px, 100%); max-height: 88vh; overflow-y: auto;
+      background: #fff; border-radius: 22px; padding: 24px; border: 1px solid var(--border);
+    }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-family: inherit; margin-top: 4px;
+    }
+    .cart-item {
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      display: flex; justify-content: space-between; gap: 10px; align-items: center;
+    }
+    .admin-row {
+      display: grid; grid-template-columns: 1.7fr 1fr 1fr auto; gap: 10px;
+      align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px;
+    }
+    @media (max-width: 680px) {
+      .admin-row { grid-template-columns: 1fr 1fr; }
+    }
+    footer {
+      text-align: center; padding: 24px; color: var(--muted);
+      border-top: 1px solid var(--border); background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <strong>كوزمتك اسو بيوتي</strong>
+        <span>Aso Beauty Cosmetics • واتساب: 07704799413</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-outline" onclick="openAdminModal()">لوحة الإدارة</button>
+        <button class="btn-pink" onclick="openCart()">السلة (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>كوزمتك اسو بيوتي</h1>
+    <p>أقسام متكاملة للشعر، الوجه، العيون، الإكسسوارات، الأرجل، الأيادي، ملابس النوم النسائية، وأجهزة الشعر — كل منتج بخيارين والأسعار بالذهب.</p>
+  </section>
+
+  <div class="cats" id="cats"></div>
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    كوزمتك اسو بيوتي — للتواصل والطلبات: 07704799413
+  </footer>
+
+  <div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>سلة المشتريات</h3>
+        <button class="btn-outline btn-sm" onclick="closeCart()">إغلاق</button>
+      </div>
+      <div id="cartItems"></div>
+      <div style="font-weight:800;font-size:1.15rem;color:var(--gold);">
+        المجموع: <span id="cartTotal">0</span> د.ع
+      </div>
+      <label>الاسم الكامل <input id="custName" placeholder="مثال: نور علي"></label>
+      <label>رقم الهاتف <input id="custPhone" placeholder="077xxxxxxxx"></label>
+      <label>العنوان / المحافظة <input id="custAddr" placeholder="بغداد - الكرادة"></label>
+      <button class="btn-pink" onclick="sendWhatsApp()">إرسال الطلب عبر واتساب (07704799413)</button>
+      <button class="btn-outline" onclick="copyOrderText()">نسخ نص الطلب</button>
+      <textarea id="orderPreview" rows="5" readonly placeholder="سيظهر هنا نص الطلب الجاهز..."></textarea>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="adminModal" onclick="if(event.target===this)closeAdminModal()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3>لوحة الإدارة — كوزمتك اسو بيوتي</h3>
+        <button class="btn-outline btn-sm" onclick="closeAdminModal()">إغلاق</button>
+      </div>
+      <div id="adminLogin">
+        <p style="margin-bottom:8px;color:var(--muted);">أدخل الرمز السري للإدارة (الافتراضي: 1234)</p>
+        <div style="display:flex;gap:10px;">
+          <input type="password" id="pinInput" placeholder="الرمز السري">
+          <button class="btn-gold" onclick="loginAdmin()">دخول</button>
+        </div>
+      </div>
+      <div id="adminPanel" style="display:none;">
+        <div id="adminList"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <button class="btn-outline btn-sm" onclick="resetDefaults()">استعادة الأسعار والحالة الافتراضية</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = '1234';
+    const WA_PHONE = '9647704799413';
+    const CATEGORIES = [
+      'الكل',
+      'الشعر',
+      'الوجه',
+      'العيون',
+      'إكسسوارات',
+      'الأرجل',
+      'الأيادي',
+      'ملابس نوم نسائية',
+      'أجهزة الشعر'
+    ];
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 1, name: 'زيوت مغذية للشعر', category: 'الشعر', price: 18000, inStock: true,
+        options: ['أركان مغربي', 'خروع وجوز الهند'],
+        img: 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 2, name: 'أصباغ شعر بدون أمونيا', category: 'الشعر', price: 14000, inStock: true,
+        options: ['كستنائي بندقي', 'أشقر عسلي'],
+        img: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 3, name: 'مرطبات ومساحيق الوجه', category: 'الوجه', price: 24000, inStock: true,
+        options: ['مرطب هيالورونيك', 'بودرة تثبيت شفافة'],
+        img: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 4, name: 'فاونديشن وبلاشر كريمي', category: 'الوجه', price: 26000, inStock: true,
+        options: ['درجة فاتحة طبيعية', 'درجة دافئة وردية'],
+        img: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 5, name: 'كحل وماسكارا العيون', category: 'العيون', price: 15000, inStock: true,
+        options: ['أسود فاحم', 'بني داكن'],
+        img: 'https://images.unsplash.com/photo-1631214524020-7e18db9a8f92?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 6, name: 'إكسسوارات وفرش مكياج', category: 'إكسسوارات', price: 20000, inStock: true,
+        options: ['طقم وردي ذهبي', 'طقم أبيض لؤلؤي'],
+        img: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 7, name: 'عناية وتقشير الأرجل', category: 'الأرجل', price: 16000, inStock: true,
+        options: ['مقشر نعناع وملح', 'كريم ترطيب مكثف'],
+        img: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 8, name: 'أظافر وصبغ أظافر للأيادي', category: 'الأيادي', price: 11000, inStock: true,
+        options: ['وردي ناعم جل', 'أحمر كلاسيك لامع'],
+        img: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 9, name: 'ملابس نوم نسائية حرير', category: 'ملابس نوم نسائية', price: 32000, inStock: true,
+        options: ['وردي باستيل (S/M)', 'أبيض لؤلؤي (L/XL)'],
+        img: 'https://images.unsplash.com/photo-1583846783214-726e22f20725?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 10, name: 'سشوار وأجهزة تصفيف الشعر', category: 'أجهزة الشعر', price: 55000, inStock: true,
+        options: ['سشوار أيوني 2400W', 'مكواة ستريتر سيراميك'],
+        img: 'https://images.unsplash.com/photo-1522338242992-e1a54906a8da?auto=format&fit=crop&w=800&q=80'
+      }
+    ];
+
+    let products = JSON.parse(localStorage.getItem('aso_products_v2') || 'null') || structuredClone(DEFAULT_PRODUCTS);
+    let selectedCat = 'الكل';
+    let selectedOpts = {};
+    let cart = [];
+
+    products.forEach(p => { selectedOpts[p.id] = p.options[0]; });
+
+    function saveProducts() {
+      localStorage.setItem('aso_products_v2', JSON.stringify(products));
+    }
+
+    function fallbackImg(img) {
+      img.onerror = null;
+      img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="100%" height="100%" fill="#fde8f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#b8335e" font-family="sans-serif" font-size="28">Aso Beauty</text></svg>`
+      );
+    }
+
+    function renderCats() {
+      const el = document.getElementById('cats');
+      el.innerHTML = CATEGORIES.map(c =>
+        `<button class="btn-outline cat-btn ${selectedCat === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function setCat(c) {
+      selectedCat = c;
+      renderCats();
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const list = selectedCat === 'الكل' ? products : products.filter(p => p.category === selectedCat);
+      document.getElementById('grid').innerHTML = list.map(p => {
+        const chosen = selectedOpts[p.id] || p.options[0];
+        return `
+          <article class="card">
+            <div class="img-wrap">
+              <img src="${p.img}" alt="${p.name}" onerror="fallbackImg(this)">
+              <span class="status-badge ${p.inStock ? 'ok-badge' : 'out-badge'}">
+                ${p.inStock ? 'متوفر' : 'نفذت الكمية'}
+              </span>
+            </div>
+            <div class="card-body">
+              <span class="cat-tag">${p.category}</span>
+              <h3>${p.name}</h3>
+              <div class="price">${Number(p.price).toLocaleString()} د.ع</div>
+              <div class="opts">
+                ${p.options.map(opt => `
+                  <button class="opt-btn ${chosen === opt ? 'selected' : ''}" onclick="pickOpt(${p.id}, '${opt.replace(/'/g, "\\'")}')">${opt}</button>
+                `).join('')}
+              </div>
+              <button class="btn-pink" ${p.inStock ? '' : 'disabled'} onclick="addToCart(${p.id})">
+                ${p.inStock ? 'إضافة إلى السلة' : 'نفذت الكمية'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function pickOpt(id, opt) {
+      selectedOpts[id] = opt;
+      renderGrid();
+    }
+
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      if (!p || !p.inStock) return;
+      const option = selectedOpts[id] || p.options[0];
+      const existing = cart.find(i => i.id === id && i.option === option);
+      if (existing) existing.qty += 1;
+      else cart.push({ id, name: p.name, option, price: Number(p.price), qty: 1 });
+      updateCartUI();
+      openCart();
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cartCount').textContent = count;
+      const total = cart.reduce((s, i) => s + i.qty * i.price, 0);
+      document.getElementById('cartTotal').textContent = total.toLocaleString();
+
+      document.getElementById('cartItems').innerHTML = cart.length
+        ? cart.map((item, idx) => `
+            <div class="cart-item">
+              <div>
+                <strong>${item.name}</strong><br>
+                <small style="color:var(--muted)">${item.option} — ${item.price.toLocaleString()} د.ع</small>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button class="btn-outline btn-sm" onclick="changeQty(${idx}, -1)">-</button>
+                <span>${item.qty}</span>
+                <button class="btn-outline btn-sm" onclick="changeQty(${idx}, 1)">+</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p style="color:var(--muted)">السلة فارغة حالياً.</p>';
+
+      buildOrderText();
+    }
+
+    function changeQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function buildOrderText() {
+      const name = document.getElementById('custName').value.trim() || 'غير مذكور';
+      const phone = document.getElementById('custPhone').value.trim() || 'غير مذكور';
+      const addr = document.getElementById('custAddr').value.trim() || 'غير مذكور';
+      const lines = cart.map(i => `- ${i.name} (${i.option}) × ${i.qty} = ${(i.price * i.qty).toLocaleString()} د.ع`);
+      const total = cart.reduce((s, i) => s + i.qty * i.price, 0).toLocaleString();
+      const text =
+        `طلب جديد - كوزمتك اسو بيوتي\n` +
+        `الاسم: ${name}\nالهاتف: ${phone}\nالعنوان: ${addr}\n` +
+        `المنتجات:\n${lines.join('\n') || 'لا توجد منتجات'}\n` +
+        `المجموع الكلي: ${total} د.ع`;
+      document.getElementById('orderPreview').value = text;
+      return text;
+    }
+
+    ['custName', 'custPhone', 'custAddr'].forEach(id => {
+      document.addEventListener('input', e => {
+        if (e.target.id === id) buildOrderText();
+      });
+    });
+
+    function copyOrderText() {
+      const text = buildOrderText();
+      navigator.clipboard?.writeText(text);
+      alert('تم نسخ نص الطلب.');
+    }
+
+    function sendWhatsApp() {
+      if (!cart.length) return alert('أضف منتجاً واحداً على الأقل.');
+      const text = buildOrderText();
+      window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function openCart() { document.getElementById('cartOverlay').classList.add('open'); }
+    function closeCart() { document.getElementById('cartOverlay').classList.remove('open'); }
+
+    function openAdminModal() { document.getElementById('adminModal').classList.add('open'); }
+    function closeAdminModal() { document.getElementById('adminModal').classList.remove('open'); }
+
+    function loginAdmin() {
+      if (document.getElementById('pinInput').value === ADMIN_PIN) {
+        document.getElementById('adminLogin').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        renderAdminList();
+      } else {
+        alert('الرمز السري غير صحيح.');
+      }
+    }
+
+    function renderAdminList() {
+      document.getElementById('adminList').innerHTML = products.map(p => `
+        <div class="admin-row">
+          <div><strong>${p.name}</strong><br><small style="color:var(--muted)">${p.category}</small></div>
+          <input type="number" value="${p.price}" onchange="updatePrice(${p.id}, this.value)">
+          <span style="font-weight:700;color:${p.inStock ? 'var(--ok)' : 'var(--danger)'}">
+            ${p.inStock ? 'متوفر' : 'نفذت الكمية'}
+          </span>
+          <button class="btn-sm ${p.inStock ? 'btn-gold' : 'btn-pink'}" onclick="toggleStock(${p.id})">
+            ${p.inStock ? 'تعيين نفذت' : 'إرجاع متوفر'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updatePrice(id, val) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      p.price = Math.max(0, Number(val) || 0);
+      saveProducts();
+      renderGrid();
+    }
+
+    function toggleStock(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      p.inStock = !p.inStock;
+      saveProducts();
+      renderGrid();
+      renderAdminList();
+    }
+
+    function resetDefaults() {
+      products = structuredClone(DEFAULT_PRODUCTS);
+      saveProducts();
+      renderGrid();
+      renderAdminList();
+    }
+
+    renderCats();
+    renderGrid();
+    updateCartUI();
+  </script>
+</body>
+</html>
