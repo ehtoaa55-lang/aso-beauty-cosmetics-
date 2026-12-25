@@ -167,9 +167,7 @@
       <label>الاسم الكامل <input id="custName" placeholder="مثال: نور علي"></label>
       <label>رقم الهاتف <input id="custPhone" placeholder="077xxxxxxxx"></label>
       <label>العنوان / المحافظة <input id="custAddr" placeholder="بغداد - الكرادة"></label>
-      <button class="btn-pink" onclick="sendWhatsApp()">إرسال الطلب عبر واتساب (07704799413)</button>
-      <button class="btn-outline" onclick="copyOrderText()">نسخ نص الطلب</button>
-      <textarea id="orderPreview" rows="5" readonly placeholder="سيظهر هنا نص الطلب الجاهز..."></textarea>
+      <button class="btn-pink" onclick="checkoutWhatsApp()">إتمام الشراء وفتح واتساب</button>
     </div>
   </div>
 
@@ -199,68 +197,21 @@
     const ADMIN_PIN = '1234';
     const WA_PHONE = '9647704799413';
     const CATEGORIES = [
-      'الكل',
-      'الشعر',
-      'الوجه',
-      'العيون',
-      'إكسسوارات',
-      'الأرجل',
-      'الأيادي',
-      'ملابس نوم نسائية',
-      'أجهزة الشعر'
+      'الكل', 'الشعر', 'الوجه', 'العيون', 'إكسسوارات',
+      'الأرجل', 'الأيادي', 'ملابس نوم نسائية', 'أجهزة الشعر'
     ];
 
     const DEFAULT_PRODUCTS = [
-      {
-        id: 1, name: 'زيوت مغذية للشعر', category: 'الشعر', price: 18000, inStock: true,
-        options: ['أركان مغربي', 'خروع وجوز الهند'],
-        img: 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=800&q=80'
-      },
-      {
-        id: 2, name: 'أصباغ شعر بدون أمونيا', category: 'الشعر', price: 14000, inStock: true,
-        options: ['كستنائي بندقي', 'أشقر عسلي'],
-        img: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80'
-      },
-      {
-        id: 3, name: 'مرطبات ومساحيق الوجه', category: 'الوجه', price: 24000, inStock: true,
-        options: ['مرطب هيالورونيك', 'بودرة تثبيت شفافة'],
-        img: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80'
-      },
-      {
-        id: 4, name: 'فاونديشن وبلاشر كريمي', category: 'الوجه', price: 26000, inStock: true,
-        options: ['درجة فاتحة طبيعية', 'درجة دافئة وردية'],
-        img: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=80'
-      },
-      {
-        id: 5, name: 'كحل وماسكارا العيون', category: 'العيون', price: 15000, inStock: true,
-        options: ['أسود فاحم', 'بني داكن'],
-        img: 'https://images.unsplash.com/photo-1631214524020-7e18db9a8f92?auto=format&fit=crop&w=800&q=80'
-      },
-      {
-        id: 6, name: 'إكسسوارات وفرش مكياج', category: 'إكسسوارات', price: 20000, inStock: true,
-        options: ['طقم وردي ذهبي', 'طقم أبيض لؤلؤي'],
-        img: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80'
-      },
-      {
-        id: 7, name: 'عناية وتقشير الأرجل', category: 'الأرجل', price: 16000, inStock: true,
-        options: ['مقشر نعناع وملح', 'كريم ترطيب مكثف'],
-        img: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80'
-      },
-      {
-        id: 8, name: 'أظافر وصبغ أظافر للأيادي', category: 'الأيادي', price: 11000, inStock: true,
-        options: ['وردي ناعم جل', 'أحمر كلاسيك لامع'],
-        img: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=800&q=80'
-      },
-      {
-        id: 9, name: 'ملابس نوم نسائية حرير', category: 'ملابس نوم نسائية', price: 32000, inStock: true,
-        options: ['وردي باستيل (S/M)', 'أبيض لؤلؤي (L/XL)'],
-        img: 'https://images.unsplash.com/photo-1583846783214-726e22f20725?auto=format&fit=crop&w=800&q=80'
-      },
-      {
-        id: 10, name: 'سشوار وأجهزة تصفيف الشعر', category: 'أجهزة الشعر', price: 55000, inStock: true,
-        options: ['سشوار أيوني 2400W', 'مكواة ستريتر سيراميك'],
-        img: 'https://images.unsplash.com/photo-1522338242992-e1a54906a8da?auto=format&fit=crop&w=800&q=80'
-      }
+      { id: 1, name: 'زيوت مغذية للشعر', category: 'الشعر', price: 18000, inStock: true, options: ['أركان مغربي', 'خروع وجوز الهند'], img: 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=800&q=80' },
+      { id: 2, name: 'أصباغ شعر بدون أمونيا', category: 'الشعر', price: 14000, inStock: true, options: ['كستنائي بندقي', 'أشقر عسلي'], img: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80' },
+      { id: 3, name: 'مرطبات ومساحيق الوجه', category: 'الوجه', price: 24000, inStock: true, options: ['مرطب هيالورونيك', 'بودرة تثبيت شفافة'], img: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80' },
+      { id: 4, name: 'فاونديشن وبلاشر كريمي', category: 'الوجه', price: 26000, inStock: true, options: ['درجة فاتحة طبيعية', 'درجة دافئة وردية'], img: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=80' },
+      { id: 5, name: 'كحل وماسكارا العيون', category: 'العيون', price: 15000, inStock: true, options: ['أسود فاحم', 'بني داكن'], img: 'https://images.unsplash.com/photo-1631214524020-7e18db9a8f92?auto=format&fit=crop&w=800&q=80' },
+      { id: 6, name: 'إكسسوارات وفرش مكياج', category: 'إكسسوارات', price: 20000, inStock: true, options: ['طقم وردي ذهبي', 'طقم أبيض لؤلؤي'], img: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80' },
+      { id: 7, name: 'عناية وتقشير الأرجل', category: 'الأرجل', price: 16000, inStock: true, options: ['مقشر نعناع وملح', 'كريم ترطيب مكثف'], img: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80' },
+      { id: 8, name: 'أظافر وصبغ أظافر للأيادي', category: 'الأيادي', price: 11000, inStock: true, options: ['وردي ناعم جل', 'أحمر كلاسيك لامع'], img: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=800&q=80' },
+      { id: 9, name: 'ملابس نوم نسائية حرير', category: 'ملابس نوم نسائية', price: 32000, inStock: true, options: ['وردي باستيل (S/M)', 'أبيض لؤلؤي (L/XL)'], img: 'https://images.unsplash.com/photo-1583846783214-726e22f20725?auto=format&fit=crop&w=800&q=80' },
+      { id: 10, name: 'سشوار وأجهزة تصفيف الشعر', category: 'أجهزة الشعر', price: 55000, inStock: true, options: ['سشوار أيوني 2400W', 'مكواة ستريتر سيراميك'], img: 'https://images.unsplash.com/photo-1522338242992-e1a54906a8da?auto=format&fit=crop&w=800&q=80' }
     ];
 
     let products = JSON.parse(localStorage.getItem('aso_products_v2') || 'null') || structuredClone(DEFAULT_PRODUCTS);
@@ -270,9 +221,7 @@
 
     products.forEach(p => { selectedOpts[p.id] = p.options[0]; });
 
-    function saveProducts() {
-      localStorage.setItem('aso_products_v2', JSON.stringify(products));
-    }
+    function saveProducts() { localStorage.setItem('aso_products_v2', JSON.stringify(products)); }
 
     function fallbackImg(img) {
       img.onerror = null;
@@ -282,17 +231,12 @@
     }
 
     function renderCats() {
-      const el = document.getElementById('cats');
-      el.innerHTML = CATEGORIES.map(c =>
+      document.getElementById('cats').innerHTML = CATEGORIES.map(c =>
         `<button class="btn-outline cat-btn ${selectedCat === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
       ).join('');
     }
 
-    function setCat(c) {
-      selectedCat = c;
-      renderCats();
-      renderGrid();
-    }
+    function setCat(c) { selectedCat = c; renderCats(); renderGrid(); }
 
     function renderGrid() {
       const list = selectedCat === 'الكل' ? products : products.filter(p => p.category === selectedCat);
@@ -302,32 +246,23 @@
           <article class="card">
             <div class="img-wrap">
               <img src="${p.img}" alt="${p.name}" onerror="fallbackImg(this)">
-              <span class="status-badge ${p.inStock ? 'ok-badge' : 'out-badge'}">
-                ${p.inStock ? 'متوفر' : 'نفذت الكمية'}
-              </span>
+              <span class="status-badge ${p.inStock ? 'ok-badge' : 'out-badge'}">${p.inStock ? 'متوفر' : 'نفذت الكمية'}</span>
             </div>
             <div class="card-body">
               <span class="cat-tag">${p.category}</span>
               <h3>${p.name}</h3>
               <div class="price">${Number(p.price).toLocaleString()} د.ع</div>
               <div class="opts">
-                ${p.options.map(opt => `
-                  <button class="opt-btn ${chosen === opt ? 'selected' : ''}" onclick="pickOpt(${p.id}, '${opt.replace(/'/g, "\\'")}')">${opt}</button>
-                `).join('')}
+                ${p.options.map(opt => `<button class="opt-btn ${chosen === opt ? 'selected' : ''}" onclick="pickOpt(${p.id}, '${opt.replace(/'/g, "\\'")}')">${opt}</button>`).join('')}
               </div>
-              <button class="btn-pink" ${p.inStock ? '' : 'disabled'} onclick="addToCart(${p.id})">
-                ${p.inStock ? 'إضافة إلى السلة' : 'نفذت الكمية'}
-              </button>
+              <button class="btn-pink" ${p.inStock ? '' : 'disabled'} onclick="addToCart(${p.id})">${p.inStock ? 'إضافة إلى السلة' : 'نفذت الكمية'}</button>
             </div>
           </article>
         `;
       }).join('');
     }
 
-    function pickOpt(id, opt) {
-      selectedOpts[id] = opt;
-      renderGrid();
-    }
+    function pickOpt(id, opt) { selectedOpts[id] = opt; renderGrid(); }
 
     function addToCart(id) {
       const p = products.find(x => x.id === id);
@@ -345,7 +280,6 @@
       document.getElementById('cartCount').textContent = count;
       const total = cart.reduce((s, i) => s + i.qty * i.price, 0);
       document.getElementById('cartTotal').textContent = total.toLocaleString();
-
       document.getElementById('cartItems').innerHTML = cart.length
         ? cart.map((item, idx) => `
             <div class="cart-item">
@@ -361,8 +295,6 @@
             </div>
           `).join('')
         : '<p style="color:var(--muted)">السلة فارغة حالياً.</p>';
-
-      buildOrderText();
     }
 
     function changeQty(idx, delta) {
@@ -371,42 +303,29 @@
       updateCartUI();
     }
 
-    function buildOrderText() {
-      const name = document.getElementById('custName').value.trim() || 'غير مذكور';
-      const phone = document.getElementById('custPhone').value.trim() || 'غير مذكور';
-      const addr = document.getElementById('custAddr').value.trim() || 'غير مذكور';
-      const lines = cart.map(i => `- ${i.name} (${i.option}) × ${i.qty} = ${(i.price * i.qty).toLocaleString()} د.ع`);
+    function checkoutWhatsApp() {
+      if (!cart.length) return alert('أضف منتجاً واحداً على الأقل إلى السلة.');
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const addr = document.getElementById('custAddr').value.trim();
+      if (!name || !phone || !addr) return alert('يرجى إدخال الاسم ورقم الهاتف والعنوان لإتمام الشراء.');
+
+      const lines = cart.map((i, n) => `${n + 1}. ${i.name} | الخيار: ${i.option} | العدد: ${i.qty} | السعر: ${(i.price * i.qty).toLocaleString()} د.ع`);
       const total = cart.reduce((s, i) => s + i.qty * i.price, 0).toLocaleString();
-      const text =
+      const message =
         `طلب جديد - كوزمتك اسو بيوتي\n` +
-        `الاسم: ${name}\nالهاتف: ${phone}\nالعنوان: ${addr}\n` +
-        `المنتجات:\n${lines.join('\n') || 'لا توجد منتجات'}\n` +
+        `الاسم: ${name}\n` +
+        `الهاتف: ${phone}\n` +
+        `العنوان: ${addr}\n\n` +
+        `قائمة المشتريات:\n${lines.join('\n')}\n\n` +
         `المجموع الكلي: ${total} د.ع`;
-      document.getElementById('orderPreview').value = text;
-      return text;
-    }
 
-    ['custName', 'custPhone', 'custAddr'].forEach(id => {
-      document.addEventListener('input', e => {
-        if (e.target.id === id) buildOrderText();
-      });
-    });
-
-    function copyOrderText() {
-      const text = buildOrderText();
-      navigator.clipboard?.writeText(text);
-      alert('تم نسخ نص الطلب.');
-    }
-
-    function sendWhatsApp() {
-      if (!cart.length) return alert('أضف منتجاً واحداً على الأقل.');
-      const text = buildOrderText();
-      window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(text)}`, '_blank');
+      const url = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(message)}`;
+      window.location.href = url;
     }
 
     function openCart() { document.getElementById('cartOverlay').classList.add('open'); }
     function closeCart() { document.getElementById('cartOverlay').classList.remove('open'); }
-
     function openAdminModal() { document.getElementById('adminModal').classList.add('open'); }
     function closeAdminModal() { document.getElementById('adminModal').classList.remove('open'); }
 
@@ -425,12 +344,8 @@
         <div class="admin-row">
           <div><strong>${p.name}</strong><br><small style="color:var(--muted)">${p.category}</small></div>
           <input type="number" value="${p.price}" onchange="updatePrice(${p.id}, this.value)">
-          <span style="font-weight:700;color:${p.inStock ? 'var(--ok)' : 'var(--danger)'}">
-            ${p.inStock ? 'متوفر' : 'نفذت الكمية'}
-          </span>
-          <button class="btn-sm ${p.inStock ? 'btn-gold' : 'btn-pink'}" onclick="toggleStock(${p.id})">
-            ${p.inStock ? 'تعيين نفذت' : 'إرجاع متوفر'}
-          </button>
+          <span style="font-weight:700;color:${p.inStock ? 'var(--ok)' : 'var(--danger)'}">${p.inStock ? 'متوفر' : 'نفذت الكمية'}</span>
+          <button class="btn-sm ${p.inStock ? 'btn-gold' : 'btn-pink'}" onclick="toggleStock(${p.id})">${p.inStock ? 'تعيين نفذت' : 'إرجاع متوفر'}</button>
         </div>
       `).join('');
     }
@@ -465,3 +380,4 @@
   </script>
 </body>
 </html>
+ 
