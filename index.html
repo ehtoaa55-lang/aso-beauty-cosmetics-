@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>كوزمتك اسو بيوتي | Aso Beauty Cosmetics</title>
+  <title>كوزمتك اسو بيوتي</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -38,8 +38,7 @@
       max-width: 1240px; margin: auto; padding: 14px 20px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .brand strong { display: block; font-size: 1.35rem; color: var(--pink-dark); }
-    .brand span { font-size: 0.82rem; color: var(--gold); font-weight: 700; }
+    .brand strong { font-size: 1.4rem; color: var(--pink-dark); }
     .nav-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     button {
       font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
@@ -51,17 +50,22 @@
     .btn-gold { background: var(--gold); color: #fff; }
     .btn-sm { padding: 6px 12px; font-size: 0.85rem; border-radius: 9px; }
     .hero {
-      max-width: 1240px; margin: 22px auto 10px; padding: 34px 24px;
+      max-width: 1240px; margin: 22px auto 10px; padding: 28px 24px;
       background: linear-gradient(135deg, #ffffff 0%, #fde8f0 65%, #fff5d6 100%);
       border: 1px solid var(--border); border-radius: 24px;
     }
     .hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--pink-dark); }
-    .hero p { color: var(--muted); max-width: 780px; margin-top: 6px; }
     .cats {
       max-width: 1240px; margin: 16px auto; padding: 0 20px;
       display: flex; gap: 8px; flex-wrap: wrap;
     }
     .cat-btn.active { background: var(--pink); color: #fff; }
+    .toast {
+      position: fixed; bottom: 20px; left: 20px; z-index: 90;
+      background: var(--text); color: #fff; padding: 10px 16px;
+      border-radius: 12px; font-weight: 700; display: none;
+    }
+    .toast.show { display: block; }
     .grid {
       max-width: 1240px; margin: 16px auto 52px; padding: 0 20px;
       display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 20px;
@@ -104,12 +108,17 @@
     }
     .modal-overlay.open { display: flex; }
     .modal {
-      width: min(820px, 100%); max-height: 88vh; overflow-y: auto;
+      width: min(840px, 100%); max-height: 88vh; overflow-y: auto;
       background: #fff; border-radius: 22px; padding: 24px; border: 1px solid var(--border);
     }
-    input, textarea, select {
+    input, select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border);
       border-radius: 10px; font-family: inherit; margin-top: 4px;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      background: var(--bg); padding: 14px; border-radius: 16px;
+      border: 1px solid var(--border); margin-bottom: 16px;
     }
     .cart-item {
       border: 1px solid var(--border); border-radius: 14px; padding: 12px;
@@ -120,10 +129,10 @@
       align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px;
     }
     @media (max-width: 680px) {
-      .admin-row { grid-template-columns: 1fr 1fr; }
+      .admin-row, .form-grid { grid-template-columns: 1fr; }
     }
     footer {
-      text-align: center; padding: 24px; color: var(--muted);
+      text-align: center; padding: 22px; color: var(--muted);
       border-top: 1px solid var(--border); background: #fff;
     }
   </style>
@@ -133,7 +142,6 @@
     <div class="nav">
       <div class="brand">
         <strong>كوزمتك اسو بيوتي</strong>
-        <span>Aso Beauty Cosmetics • واتساب: 07704799413</span>
       </div>
       <div class="nav-actions">
         <button class="btn-outline" onclick="openAdminModal()">لوحة الإدارة</button>
@@ -144,15 +152,14 @@
 
   <section class="hero">
     <h1>كوزمتك اسو بيوتي</h1>
-    <p>أقسام متكاملة للشعر، الوجه، العيون، الإكسسوارات، الأرجل، الأيادي، ملابس النوم النسائية، وأجهزة الشعر — كل منتج بخيارين والأسعار بالذهب.</p>
   </section>
 
   <div class="cats" id="cats"></div>
   <main class="grid" id="grid"></main>
 
-  <footer>
-    كوزمتك اسو بيوتي — للتواصل والطلبات: 07704799413
-  </footer>
+  <div class="toast" id="toast">تمت الإضافة إلى السلة</div>
+
+  <footer>07704799413</footer>
 
   <div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
     <div class="drawer">
@@ -174,27 +181,50 @@
   <div class="modal-overlay" id="adminModal" onclick="if(event.target===this)closeAdminModal()">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h3>لوحة الإدارة — كوزمتك اسو بيوتي</h3>
+        <h3>لوحة الإدارة</h3>
         <button class="btn-outline btn-sm" onclick="closeAdminModal()">إغلاق</button>
       </div>
       <div id="adminLogin">
-        <p style="margin-bottom:8px;color:var(--muted);">أدخل الرمز السري للإدارة (الافتراضي: 1234)</p>
         <div style="display:flex;gap:10px;">
-          <input type="password" id="pinInput" placeholder="الرمز السري">
+          <input type="password" id="pinInput" placeholder="أدخل الرمز السري">
           <button class="btn-gold" onclick="loginAdmin()">دخول</button>
         </div>
       </div>
       <div id="adminPanel" style="display:none;">
+        <h4 style="margin-bottom:8px;color:var(--pink-dark);">إضافة منتج جديد</h4>
+        <div class="form-grid">
+          <label>اسم المنتج <input id="newName" placeholder="مثال: صبغة شعر أشقر"></label>
+          <label>القسم
+            <select id="newCat">
+              <option value="الشعر" selected>الشعر</option>
+              <option value="الوجه">الوجه</option>
+              <option value="العيون">العيون</option>
+              <option value="إكسسوارات">إكسسوارات</option>
+              <option value="الأرجل">الأرجل</option>
+              <option value="الأيادي">الأيادي</option>
+              <option value="ملابس نوم نسائية">ملابس نوم نسائية</option>
+              <option value="أجهزة الشعر">أجهزة الشعر</option>
+            </select>
+          </label>
+          <label>السعر (د.ع) <input type="number" id="newPrice" placeholder="15000"></label>
+          <label>صورة من الجهاز <input type="file" id="newFile" accept="image/*"></label>
+          <label>الخيار الأول <input id="newOpt1" value="خيار 1"></label>
+          <label>الخيار الثاني <input id="newOpt2" value="خيار 2"></label>
+          <div style="grid-column:1/-1;">
+            <button class="btn-pink" onclick="addNewProduct()">حفظ المنتج الجديد</button>
+          </div>
+        </div>
+
         <div id="adminList"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-          <button class="btn-outline btn-sm" onclick="resetDefaults()">استعادة الأسعار والحالة الافتراضية</button>
+          <button class="btn-outline btn-sm" onclick="resetDefaults()">استعادة الافتراضي</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const ADMIN_PIN = '1234';
+    const ADMIN_PIN = '2002';
     const WA_PHONE = '9647704799413';
     const CATEGORIES = [
       'الكل', 'الشعر', 'الوجه', 'العيون', 'إكسسوارات',
@@ -214,20 +244,27 @@
       { id: 10, name: 'سشوار وأجهزة تصفيف الشعر', category: 'أجهزة الشعر', price: 55000, inStock: true, options: ['سشوار أيوني 2400W', 'مكواة ستريتر سيراميك'], img: 'https://images.unsplash.com/photo-1522338242992-e1a54906a8da?auto=format&fit=crop&w=800&q=80' }
     ];
 
-    let products = JSON.parse(localStorage.getItem('aso_products_v2') || 'null') || structuredClone(DEFAULT_PRODUCTS);
+    let products = JSON.parse(localStorage.getItem('aso_products_v3') || 'null') || structuredClone(DEFAULT_PRODUCTS);
     let selectedCat = 'الكل';
     let selectedOpts = {};
     let cart = [];
 
     products.forEach(p => { selectedOpts[p.id] = p.options[0]; });
 
-    function saveProducts() { localStorage.setItem('aso_products_v2', JSON.stringify(products)); }
+    function saveProducts() { localStorage.setItem('aso_products_v3', JSON.stringify(products)); }
 
     function fallbackImg(img) {
       img.onerror = null;
       img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="100%" height="100%" fill="#fde8f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#b8335e" font-family="sans-serif" font-size="28">Aso Beauty</text></svg>`
       );
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1600);
     }
 
     function renderCats() {
@@ -272,7 +309,7 @@
       if (existing) existing.qty += 1;
       else cart.push({ id, name: p.name, option, price: Number(p.price), qty: 1 });
       updateCartUI();
-      openCart();
+      showToast(`تمت إضافة ${p.name} إلى السلة`);
     }
 
     function updateCartUI() {
@@ -320,13 +357,16 @@
         `قائمة المشتريات:\n${lines.join('\n')}\n\n` +
         `المجموع الكلي: ${total} د.ع`;
 
-      const url = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(message)}`;
-      window.location.href = url;
+      window.location.href = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(message)}`;
     }
 
     function openCart() { document.getElementById('cartOverlay').classList.add('open'); }
     function closeCart() { document.getElementById('cartOverlay').classList.remove('open'); }
-    function openAdminModal() { document.getElementById('adminModal').classList.add('open'); }
+    function openAdminModal() {
+      document.getElementById('adminModal').classList.add('open');
+      const activeCat = selectedCat === 'الكل' ? 'الشعر' : selectedCat;
+      document.getElementById('newCat').value = activeCat;
+    }
     function closeAdminModal() { document.getElementById('adminModal').classList.remove('open'); }
 
     function loginAdmin() {
@@ -336,6 +376,39 @@
         renderAdminList();
       } else {
         alert('الرمز السري غير صحيح.');
+      }
+    }
+
+    function addNewProduct() {
+      const name = document.getElementById('newName').value.trim();
+      const category = document.getElementById('newCat').value;
+      const price = Math.max(0, Number(document.getElementById('newPrice').value) || 0);
+      const opt1 = document.getElementById('newOpt1').value.trim() || 'خيار 1';
+      const opt2 = document.getElementById('newOpt2').value.trim() || 'خيار 2';
+      const file = document.getElementById('newFile').files[0];
+
+      if (!name || !price) return alert('اكتب اسم المنتج والسعر.');
+
+      const saveItem = (imgData) => {
+        const id = Date.now();
+        const item = { id, name, category, price, inStock: true, options: [opt1, opt2], img: imgData };
+        products.unshift(item);
+        selectedOpts[id] = opt1;
+        saveProducts();
+        renderGrid();
+        renderAdminList();
+        document.getElementById('newName').value = '';
+        document.getElementById('newPrice').value = '';
+        document.getElementById('newFile').value = '';
+        showToast('تمت إضافة المنتج الجديد');
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => saveItem(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        saveItem('https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80');
       }
     }
 
@@ -380,4 +453,3 @@
   </script>
 </body>
 </html>
- 
